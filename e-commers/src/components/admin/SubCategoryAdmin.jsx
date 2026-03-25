@@ -2,54 +2,66 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import API from "../../api/api";
 import "./SubCategoryAdmin.css";
 
+const emptyForm = {
+  category_id: "",
+  name: "",
+  slug: "",
+};
+
 const SubCategoryAdmin = () => {
   const [rows, setRows] = useState([]);
   const [categories, setCategories] = useState([]);
 
-  // filters
   const [q, setQ] = useState("");
   const [debouncedQ, setDebouncedQ] = useState("");
-  const [categoryId, setCategoryId] = useState(""); // filter (string)
+  const [categoryId, setCategoryId] = useState("");
 
   const [page, setPage] = useState(1);
   const limit = 10;
 
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [categoryLoading, setCategoryLoading] = useState(false);
   const [msg, setMsg] = useState("");
 
-  // modal
   const [showModal, setShowModal] = useState(false);
   const [editing, setEditing] = useState(null);
-  const [form, setForm] = useState({ category_id: "", name: "", slug: "" });
+  const [form, setForm] = useState(emptyForm);
 
-  // action menu (same pattern as Users)
   const [actionMenu, setActionMenu] = useState({
     open: false,
     x: 0,
     y: 0,
     row: null,
   });
+
   const menuRef = useRef(null);
 
   const totalPages = useMemo(() => Math.max(1, Math.ceil(total / limit)), [total]);
 
-  // load categories list
   const fetchCategories = async () => {
+    setCategoryLoading(true);
     try {
-      const res = await API.get("/categories", { params: { page: 1, limit: 1000 } });
-      const items = res.data?.items ?? res.data?.data ?? res.data ?? [];
+      const res = await API.get("/categories", {
+        params: { page: 1, limit: 100 },
+      });
+
+      console.log("CATEGORY RESPONSE:", res.data);
+
+      const items = res?.data?.items || [];
       setCategories(Array.isArray(items) ? items : []);
-    } catch (e) {
-      console.error("Category list failed", e);
+    } catch (err) {
+      console.error("Failed to load categories:", err);
       setCategories([]);
+    } finally {
+      setCategoryLoading(false);
     }
   };
 
-  // load subcategories
   const fetchSubcategories = async (customPage = page) => {
     setLoading(true);
     setMsg("");
+
     try {
       const res = await API.get("/subcategories", {
         params: {
@@ -60,13 +72,15 @@ const SubCategoryAdmin = () => {
         },
       });
 
-      const items = res.data?.items ?? res.data?.data ?? res.data ?? [];
-      const t = res.data?.total ?? (Array.isArray(items) ? items.length : 0);
+      console.log("SUBCATEGORY RESPONSE:", res.data);
+
+      const items = res?.data?.items || [];
+      const totalCount = res?.data?.total || 0;
 
       setRows(Array.isArray(items) ? items : []);
-      setTotal(Number.isFinite(t) ? t : 0);
+      setTotal(totalCount);
     } catch (err) {
-      console.error(err);
+      console.error("Failed to load subcategories:", err);
       setRows([]);
       setTotal(0);
       setMsg(err?.response?.data?.detail || "Failed to load subcategories");
@@ -75,38 +89,29 @@ const SubCategoryAdmin = () => {
     }
   };
 
-  // init
   useEffect(() => {
     fetchCategories();
     fetchSubcategories(1);
-    // eslint-disable-next-line
   }, []);
 
-  // debounce search like Users
   useEffect(() => {
     const t = setTimeout(() => {
-      const value = q.trim();
-      if (value.length >= 1) setDebouncedQ(value);
-      else setDebouncedQ("");
+      setDebouncedQ(q.trim());
     }, 500);
+
     return () => clearTimeout(t);
   }, [q]);
 
-  // refetch when filters change
   useEffect(() => {
     setPage(1);
     fetchSubcategories(1);
     setActionMenu((s) => ({ ...s, open: false, row: null }));
-    // eslint-disable-next-line
   }, [debouncedQ, categoryId]);
 
-  // refetch on page change
   useEffect(() => {
     fetchSubcategories(page);
-    // eslint-disable-next-line
   }, [page]);
 
-  // outside click close menu + esc close (same as Users)
   useEffect(() => {
     const onDown = (e) => {
       if (!actionMenu.open) return;
@@ -114,36 +119,42 @@ const SubCategoryAdmin = () => {
         setActionMenu((s) => ({ ...s, open: false, row: null }));
       }
     };
+
     const onKey = (e) => {
       if (e.key === "Escape") {
         setActionMenu((s) => ({ ...s, open: false, row: null }));
         setShowModal(false);
       }
     };
+
     document.addEventListener("mousedown", onDown);
     document.addEventListener("keydown", onKey);
+
     return () => {
       document.removeEventListener("mousedown", onDown);
       document.removeEventListener("keydown", onKey);
     };
   }, [actionMenu.open]);
 
-  // helpers
   const getCategoryName = (catId) => {
-    const idNum = Number(catId);
-    const found = categories.find((c) => Number(c.id) === idNum);
-    return found?.name || "";
+    const found = categories.find((c) => Number(c.id) === Number(catId));
+    return found?.name || "-";
   };
 
-  // modal open/close
-  const openCreate = () => {
+  const openCreate = async () => {
+    await fetchCategories();
     setEditing(null);
-    setForm({ category_id: categoryId || "", name: "", slug: "" });
+    setForm({
+      category_id: categoryId || "",
+      name: "",
+      slug: "",
+    });
     setShowModal(true);
     setActionMenu((s) => ({ ...s, open: false, row: null }));
   };
 
-  const openEdit = (row) => {
+  const openEdit = async (row) => {
+    await fetchCategories();
     setEditing(row);
     setForm({
       category_id: String(row?.category_id ?? ""),
@@ -157,9 +168,9 @@ const SubCategoryAdmin = () => {
   const closeModal = () => {
     setShowModal(false);
     setEditing(null);
+    setForm(emptyForm);
   };
 
-  // create/update
   const submit = async (e) => {
     e.preventDefault();
     setMsg("");
@@ -170,10 +181,11 @@ const SubCategoryAdmin = () => {
       slug: (form.slug || "").trim() || undefined,
     };
 
-    if (!payload.category_id || Number.isNaN(payload.category_id)) {
+    if (!payload.category_id) {
       setMsg("Category is required");
       return;
     }
+
     if (!payload.name) {
       setMsg("Name is required");
       return;
@@ -187,18 +199,20 @@ const SubCategoryAdmin = () => {
         await API.post("/subcategories", payload);
         setMsg("SubCategory created");
       }
+
       closeModal();
       fetchSubcategories(page);
     } catch (err) {
-      console.error(err);
+      console.error("Save failed:", err);
       setMsg(err?.response?.data?.detail || "Save failed");
     }
   };
 
-  // delete
   const onDelete = async (id) => {
     if (!window.confirm("Delete this subcategory?")) return;
+
     setMsg("");
+
     try {
       await API.delete(`/subcategories/${id}`);
       setMsg("SubCategory deleted");
@@ -208,12 +222,11 @@ const SubCategoryAdmin = () => {
       setPage(nextPage);
       fetchSubcategories(nextPage);
     } catch (err) {
-      console.error(err);
+      console.error("Delete failed:", err);
       setMsg(err?.response?.data?.detail || "Delete failed");
     }
   };
 
-  // action menu open (like Users)
   const openActionMenu = (e, row) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const x = Math.min(rect.right - 220, window.innerWidth - 230);
@@ -227,6 +240,9 @@ const SubCategoryAdmin = () => {
         <div>
           <h3 className="sca-title">SubCategory</h3>
           {msg && <p className="sca-msg">{msg}</p>}
+          <p style={{ marginTop: 6, fontSize: 13, opacity: 0.7 }}>
+            Categories loaded: {categories.length}
+          </p>
         </div>
       </div>
 
@@ -238,8 +254,14 @@ const SubCategoryAdmin = () => {
           placeholder="Search subcategory..."
         />
 
-        <select className="sca-input sca-select" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
-          <option value="">All Categories</option>
+        <select
+          className="sca-input sca-select"
+          value={categoryId}
+          onChange={(e) => setCategoryId(e.target.value)}
+        >
+          <option value="">
+            {categoryLoading ? "Loading categories..." : "All Categories"}
+          </option>
           {categories.map((c) => (
             <option key={c.id} value={c.id}>
               {c.name}
@@ -247,8 +269,8 @@ const SubCategoryAdmin = () => {
           ))}
         </select>
 
-        <button className="sca-btn sca-newBtn" onClick={openCreate}>
-           Add SubCategory
+        <button className="sca-btn sca-newBtn" onClick={openCreate} type="button">
+          Add SubCategory
         </button>
       </div>
 
@@ -259,8 +281,7 @@ const SubCategoryAdmin = () => {
           <table className="sca-table">
             <thead>
               <tr>
-                {/* <th style={{ width: 90 }}>ID</th> */}
-                {/* <th>Category</th> */}
+                <th>Category</th>
                 <th>Name</th>
                 <th>Slug</th>
                 <th className="sca-menuCol">Action</th>
@@ -275,8 +296,7 @@ const SubCategoryAdmin = () => {
                   onClick={(e) => openActionMenu(e, r)}
                   title="Click row to open actions"
                 >
-                  {/* <td>{r.id}</td> */}
-                  {/* <td style={{ opacity: 0.85 }}>{getCategoryName(r.category_id) || r.category_name || r.category_id}</td> */}
+                  <td>{r.category_name || getCategoryName(r.category_id)}</td>
                   <td>{r.name}</td>
                   <td style={{ opacity: 0.75 }}>{r.slug || "-"}</td>
                   <td className="sca-menuCol">
@@ -287,7 +307,7 @@ const SubCategoryAdmin = () => {
 
               {rows.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="sca-empty">
+                  <td colSpan={4} className="sca-empty">
                     No subcategories found
                   </td>
                 </tr>
@@ -298,18 +318,29 @@ const SubCategoryAdmin = () => {
       </div>
 
       <div className="sca-pagination">
-        <button className="sca-btn" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
+        <button
+          className="sca-btn"
+          disabled={page <= 1}
+          onClick={() => setPage((p) => p - 1)}
+          type="button"
+        >
           Prev
         </button>
+
         <div className="sca-pageText">
           Page {page} / {totalPages}
         </div>
-        <button className="sca-btn" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>
+
+        <button
+          className="sca-btn"
+          disabled={page >= totalPages}
+          onClick={() => setPage((p) => p + 1)}
+          type="button"
+        >
           Next
         </button>
       </div>
 
-      {/* Action Menu */}
       {actionMenu.open && actionMenu.row && (
         <div
           ref={menuRef}
@@ -326,12 +357,14 @@ const SubCategoryAdmin = () => {
         </div>
       )}
 
-      {/* Modal */}
       {showModal && (
         <div className="sca-modalOverlay" onClick={closeModal}>
           <div className="sca-modalCard" onClick={(e) => e.stopPropagation()}>
             <div className="sca-modalHeader">
-              <h3 className="sca-modalTitle">{editing ? "Edit SubCategory" : "Create SubCategory"}</h3>
+              <h3 className="sca-modalTitle">
+                {editing ? "Edit SubCategory" : "Create SubCategory"}
+              </h3>
+
               <button className="sca-closeBtn" onClick={closeModal} type="button" title="Close">
                 ✕
               </button>
@@ -342,9 +375,16 @@ const SubCategoryAdmin = () => {
               <select
                 className="sca-input"
                 value={form.category_id}
-                onChange={(e) => setForm((f) => ({ ...f, category_id: e.target.value }))}
+                onChange={(e) =>
+                  setForm((f) => ({
+                    ...f,
+                    category_id: e.target.value,
+                  }))
+                }
               >
-                <option value="">Select Category</option>
+                <option value="">
+                  {categoryLoading ? "Loading categories..." : "Select Category"}
+                </option>
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
@@ -358,7 +398,12 @@ const SubCategoryAdmin = () => {
               <input
                 className="sca-input"
                 value={form.name}
-                onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+                onChange={(e) =>
+                  setForm((f) => ({
+                    ...f,
+                    name: e.target.value,
+                  }))
+                }
                 placeholder="SubCategory name"
               />
 
@@ -368,7 +413,12 @@ const SubCategoryAdmin = () => {
               <input
                 className="sca-input"
                 value={form.slug}
-                onChange={(e) => setForm((f) => ({ ...f, slug: e.target.value }))}
+                onChange={(e) =>
+                  setForm((f) => ({
+                    ...f,
+                    slug: e.target.value,
+                  }))
+                }
                 placeholder="mobile-phones"
               />
 

@@ -1,0 +1,205 @@
+:root {
+  --primary: #0b1f3a;
+  --accent: #00c2ff;
+  --border: rgba(11, 31, 58, 0.12);
+  --muted: rgba(11, 31, 58, 0.7);
+  --bg-soft: #f8fafc;
+  --success-bg: #dcfce7;
+  --success-text: #166534;
+  --failed-bg: #fee2e2;
+  --failed-text: #991b1b;
+}
+
+.jd-shell {
+  padding: 24px;
+}
+
+.jd-card {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 28px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
+}
+
+.jd-top {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  margin-bottom: 16px;
+}
+
+.jd-backBtn {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: #f1f5f9;
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.jd-backBtn:hover {
+  background: #e2e8f0;
+}
+
+.jd-title {
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--primary);
+  margin-bottom: 20px;
+}
+
+.jd-msg {
+  margin-bottom: 12px;
+  color: #b91c1c;
+  font-weight: 700;
+}
+
+.jd-loading {
+  padding: 14px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.jd-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px 20px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 22px;
+  color: var(--primary);
+}
+
+.jd-summary b {
+  font-weight: 800;
+}
+
+.jd-tableWrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.jd-table {
+  width: 100%;
+  min-width: 1200px;
+  border-collapse: collapse;
+  background: #fff;
+}
+
+.jd-table thead th {
+  background: #f1f5f9;
+  color: var(--primary);
+  font-weight: 800;
+  font-size: 14px;
+  text-align: left;
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.jd-table tbody td {
+  padding: 13px 12px;
+  border-bottom: 1px solid #eef2f7;
+  color: var(--primary);
+  vertical-align: top;
+  font-size: 14px;
+}
+
+.jd-table tbody tr:hover {
+  background: #f8fbff;
+}
+
+.jd-empty {
+  text-align: center;
+  padding: 20px;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.jd-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 92px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.jd-status.success {
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+
+.jd-status.failed {
+  background: var(--failed-bg);
+  color: var(--failed-text);
+}
+
+.jd-errorCell {
+  max-width: 360px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: #7f1d1d;
+}
+
+@media (max-width: 900px) {
+  .jd-shell {
+    padding: 16px;
+  }
+
+  .jd-card {
+    padding: 18px;
+  }
+
+  .jd-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .jd-title {
+    font-size: 20px;
+  }
+}
+.jd-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 110px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.jd-status.success {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.jd-status.failed {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.jd-status.running {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.jd-status.default {
+  background: #e5e7eb;
+  color: #374151;
+}

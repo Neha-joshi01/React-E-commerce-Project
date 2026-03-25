@@ -10,10 +10,12 @@
 // import ForgotPassword from "./pages/ForgotPassword";
 // import ResetPassword from "./pages/ResetPassword";
 // import AdminRoute from "./routes/AdminRoute";
-// import UserDetails from "./components/admin/UserDetails";
 
-// // ✅ FIXED IMPORT PATH (change here)
 // import EmployeeDetails from "./components/admin/EmployeeDetails";
+// import UserDetails from "./components/admin/UserDetails";
+// import ProductDetails from "./components/admin/ProductDetails";
+// import JobDetails from "./components/admin/JobDetails";
+// import PaymentConfirmation from "./components/admin/PaymentConfirmation";
 
 // const App = () => {
 //   const location = useLocation();
@@ -31,19 +33,15 @@
 
 //   const defaultRedirect = role === "admin" ? "/admin-dashboard" : "/dashboard";
 
-//   // hide navbar for dashboard, admin dashboard, and employee details page
 //   const hideNavbar =
 //     location.pathname === "/dashboard" ||
-//     location.pathname === "/admin-dashboard" ||
-//     location.pathname.startsWith("/admin/employees/");
-//     location.pathname.startsWith("/admin/users/");
+//     location.pathname.startsWith("/admin");
 
 //   return (
 //     <>
 //       {!hideNavbar && <Navbar />}
 
 //       <Routes>
-//         {/* Public Routes */}
 //         <Route
 //           path="/"
 //           element={token ? <Navigate to={defaultRedirect} replace /> : <Home />}
@@ -62,15 +60,17 @@
 //         <Route path="/forgot-password" element={<ForgotPassword />} />
 //         <Route path="/reset-password" element={<ResetPassword />} />
 
-//         {/* User Dashboard */}
 //         <Route path="/dashboard" element={<Dashboard />} />
 
-//         {/*  Admin Protected Routes */}
-//         <Route path="/admin-dashboard" element={<AdminDashboard />} />
-//         <Route path="/admin/employees/:userId" element={<EmployeeDetails />} />
-//         <Route path="/admin/users/:userId" element={<UserDetails />} />
+//         <Route element={<AdminRoute />}>
+//           <Route path="/admin-dashboard" element={<AdminDashboard />} />
+//           <Route path="/admin/employees/:userId" element={<EmployeeDetails />} />
+//           <Route path="/admin/users/:userId" element={<UserDetails />} />
+//           <Route path="/admin/products/:id" element={<ProductDetails />} />
+//           <Route path="/admin/jobs/:id" element={<JobDetails />} />
+//           <Route path="/confirm-payment/:orderId" element={<PaymentConfirmation />} />
+//         </Route>
 
-//         {/* Fallback */}
 //         <Route path="*" element={<Navigate to="/" replace />} />
 //       </Routes>
 //     </>
@@ -78,6 +78,7 @@
 // };
 
 // export default App;
+
 import React, { useMemo } from "react";
 import { Routes, Route, useLocation, Navigate } from "react-router-dom";
 
@@ -94,6 +95,10 @@ import AdminRoute from "./routes/AdminRoute";
 import EmployeeDetails from "./components/admin/EmployeeDetails";
 import UserDetails from "./components/admin/UserDetails";
 import ProductDetails from "./components/admin/ProductDetails";
+import JobDetails from "./components/admin/JobDetails";
+import PaymentConfirmation from "./components/admin/PaymentConfirmation";
+import PaymentSuccess from "./components/admin/PaymentSuccess";
+import PaymentCancel from "./components/admin/PaymentCancel";
 
 const App = () => {
   const location = useLocation();
@@ -111,7 +116,6 @@ const App = () => {
 
   const defaultRedirect = role === "admin" ? "/admin-dashboard" : "/dashboard";
 
-  //  hide Navbar on dashboard + all admin pages
   const hideNavbar =
     location.pathname === "/dashboard" ||
     location.pathname.startsWith("/admin");
@@ -121,7 +125,6 @@ const App = () => {
       {!hideNavbar && <Navbar />}
 
       <Routes>
-        {/* Public Routes */}
         <Route
           path="/"
           element={token ? <Navigate to={defaultRedirect} replace /> : <Home />}
@@ -140,18 +143,19 @@ const App = () => {
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
 
-        {/* User Dashboard */}
         <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/confirm-payment/:orderId" element={<PaymentConfirmation />} />
+        <Route path="/payment-success" element={<PaymentSuccess />} />
+        <Route path="/payment-cancel" element={<PaymentCancel />} />
 
-        {/*  Admin Protected Routes */}
         <Route element={<AdminRoute />}>
           <Route path="/admin-dashboard" element={<AdminDashboard />} />
           <Route path="/admin/employees/:userId" element={<EmployeeDetails />} />
           <Route path="/admin/users/:userId" element={<UserDetails />} />
           <Route path="/admin/products/:id" element={<ProductDetails />} />
+          <Route path="/admin/jobs/:id" element={<JobDetails />} />
         </Route>
 
-        {/* Fallback */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>

@@ -140,7 +140,8 @@ useEffect(() => {
   };
 
   return (
-    <AdminLayout>
+    // <AdminLayout>
+    <AdminLayout hideSidebar={true}>
       <div className="ed-card">
         <div className="ed-top">
           <button className="ed-btn ed-outline ed-backBtn" type="button" onClick={goBack}>

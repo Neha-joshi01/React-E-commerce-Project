@@ -1,114 +1,7 @@
-// import React, { useEffect, useState } from "react";
-// import { useNavigate, useParams } from "react-router-dom";
-// import API from "../../api/api";
-// import "./ProductDetails.css";
-
-// const ProductDetails = () => {
-//   const { id } = useParams();
-//   const navigate = useNavigate();
-
-//   const [product, setProduct] = useState(null);
-//   const [loading, setLoading] = useState(true);
-//   const [msg, setMsg] = useState("");
-
-//   const fetchProduct = async () => {
-//     setLoading(true);
-//     setMsg("");
-
-//     try {
-//       const res = await API.get(`/products/${id}`);
-//       setProduct(res.data);
-//     } catch (error) {
-//       console.error("Error loading product:", error);
-//       setMsg("Failed to load product details");
-//     } finally {
-//       setLoading(false);
-//     }
-//   };
-
-//   useEffect(() => {
-//     if (id) fetchProduct();
-//   }, [id]);
-
-//   const getImageUrl = () => {
-//     if (!product) return "";
-
-//     return (
-//       product.image_url ||
-//       product.image ||
-//       product.thumbnail ||
-//       product.photo ||
-//       (product.images && product.images.length > 0
-//         ? product.images[0].url || product.images[0].image_url
-//         : "")
-//     );
-//   };
-
-//   const imageUrl = getImageUrl();
-
-//   return (
-//     <div className="pd-page">
-//       <button
-//         className="pd-back"
-//         onClick={() => navigate("/admin")}
-//         type="button"
-//       >
-//         ← Back
-//       </button>
-
-//       <h1 className="pd-title">Product Details</h1>
-
-//       {msg && <div className="pd-msg">{msg}</div>}
-
-//       {loading ? (
-//         <div className="pd-box">Loading product...</div>
-//       ) : !product ? (
-//         <div className="pd-box">No product found</div>
-//       ) : (
-//         <div className="pd-layout">
-//           <div className="pd-details-box">
-//             <div className="pd-field">
-//               <div className="pd-label">Title</div>
-//               <div className="pd-value">{product.title || "-"}</div>
-//             </div>
-
-//             <div className="pd-field">
-//               <div className="pd-label">Slug</div>
-//               <div className="pd-value">{product.slug || "-"}</div>
-//             </div>
-
-//             <div className="pd-field">
-//               <div className="pd-label">Brand</div>
-//               <div className="pd-value">{product.brand || "-"}</div>
-//             </div>
-
-//             <div className="pd-field">
-//               <div className="pd-label">Description</div>
-//               <div className="pd-value">{product.description || "-"}</div>
-//             </div>
-//           </div>
-
-//           <div className="pd-image-box">
-//             {imageUrl ? (
-//               <img
-//                 src={imageUrl}
-//                 alt={product.title || "product"}
-//                 className="pd-image"
-//               />
-//             ) : (
-//               <div className="pd-image-placeholder">No Image</div>
-//             )}
-//           </div>
-//         </div>
-//       )}
-//     </div>
-//   );
-// };
-
-// export default ProductDetails;
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import API from "../../api/api";
+import AdminLayout from "./AdminLayout";
 import "./ProductDetails.css";
 
 const ProductDetails = () => {
@@ -135,7 +28,7 @@ const ProductDetails = () => {
       setProduct(res.data);
     } catch (error) {
       console.error("Error loading product:", error);
-      setMsg("Failed to load product details");
+      setMsg(error?.response?.data?.detail || "Failed to load product details");
       setProduct(null);
     } finally {
       setLoading(false);
@@ -144,7 +37,6 @@ const ProductDetails = () => {
 
   useEffect(() => {
     if (id) fetchProduct();
-    // eslint-disable-next-line
   }, [id]);
 
   const getImageUrl = () => {
@@ -161,9 +53,8 @@ const ProductDetails = () => {
 
     if (!raw) return "";
 
-    if (raw.startsWith("http://") || raw.startsWith("https://")) {
-      return raw;
-    }
+    if (raw.startsWith("data:image/")) return raw;
+    if (raw.startsWith("http://") || raw.startsWith("https://")) return raw;
 
     return `http://127.0.0.1:8000/${raw.replace(/^\/+/, "")}`;
   };
@@ -171,59 +62,111 @@ const ProductDetails = () => {
   const imageUrl = getImageUrl();
 
   return (
-    <div className="pd-page">
-      <div className="pd-top">
-        <button className="pd-back" onClick={goBack} type="button">
-          ← Back
-        </button>
-      </div>
-
-      <h1 className="pd-title">Product Details</h1>
-
-      {msg && <div className="pd-msg">{msg}</div>}
-
-      {loading ? (
-        <div className="pd-box">Loading product...</div>
-      ) : !product ? (
-        <div className="pd-box">No product found</div>
-      ) : (
-        <div className="pd-layout">
-          <div className="pd-details-box">
-            <div className="pd-field">
-              <div className="pd-label">Title</div>
-              <div className="pd-value">{product.title || "-"}</div>
-            </div>
-
-            <div className="pd-field">
-              <div className="pd-label">Slug</div>
-              <div className="pd-value">{product.slug || "-"}</div>
-            </div>
-
-            <div className="pd-field">
-              <div className="pd-label">Brand</div>
-              <div className="pd-value">{product.brand || "-"}</div>
-            </div>
-
-            <div className="pd-field">
-              <div className="pd-label">Description</div>
-              <div className="pd-value">{product.description || "-"}</div>
-            </div>
+    <AdminLayout hideSidebar={true}>
+      <div className="pd-shell">
+        <div className="pd-card">
+          <div className="pd-top">
+            <button className="pd-backBtn" type="button" onClick={goBack}>
+              ←
+            </button>
           </div>
 
-          <div className="pd-image-box">
-            {imageUrl ? (
-              <img
-                src={imageUrl}
-                alt={product.title || "product"}
-                className="pd-image"
-              />
-            ) : (
-              <div className="pd-image-placeholder">No Image</div>
-            )}
-          </div>
+          <h2 className="pd-title">Product Details</h2>
+
+          {msg && <div className="pd-msg">{msg}</div>}
+
+          {loading ? (
+            <div className="pd-loading">Loading...</div>
+          ) : !product ? (
+            <div className="pd-muted">No product found.</div>
+          ) : (
+            <>
+              <div className="pd-content">
+                <div className="pd-detailsBox">
+                  <div className="pd-detailsGrid">
+                    <div>
+                      <b>Title:</b> {product.title || "-"}
+                    </div>
+
+                    <div>
+                      <b>Slug:</b> {product.slug || "-"}
+                    </div>
+
+                    <div>
+                      <b>Brand:</b> {product.brand || "-"}
+                    </div>
+
+                    <div>
+                      <b>Published:</b> {String(product.is_published)}
+                    </div>
+
+                    <div>
+                      <b>Price:</b> {product.min_price ?? "-"}
+                    </div>
+
+                    <div className="pd-descRow">
+                      <b>Description:</b> {product.description || "-"}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="pd-imagePanel">
+                  {imageUrl ? (
+                    <img
+                      src={imageUrl}
+                      alt={product.title || "product"}
+                      className="pd-image"
+                    />
+                  ) : (
+                    <div className="pd-imagePlaceholder">No Image</div>
+                  )}
+                </div>
+              </div>
+
+              <div className="pd-sellerSection">
+                <h3 className="pd-title">Seller Details</h3>
+
+                {!product.seller_details ? (
+                  <div className="pd-muted">No seller details available.</div>
+                ) : (
+                  <div className="pd-sellerBox">
+                    <div className="pd-sellerGrid">
+                      <div>
+                        <b>Seller Name:</b> {product.seller_details.name || "-"}
+                      </div>
+
+                      <div>
+                        <b>Email:</b> {product.seller_details.email || "-"}
+                      </div>
+
+                      <div>
+                        <b>Phone:</b> {product.seller_details.phone || "-"}
+                      </div>
+
+                      <div>
+                        <b>City:</b> {product.seller_details.city || "-"}
+                      </div>
+
+                      <div>
+                        <b>State:</b> {product.seller_details.state || "-"}
+                      </div>
+
+                      <div>
+                        <b>Pincode:</b> {product.seller_details.pincode || "-"}
+                      </div>
+
+                      <div className="pd-sellerAddress">
+                        <b>Address:</b> {product.seller_details.address || "-"}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </>
+          )}
         </div>
-      )}
-    </div>
+      </div>
+    </AdminLayout>
   );
 };
 

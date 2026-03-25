@@ -1,4 +1,4 @@
-:root {
+/* :root {
   --primary: #0b1f3a;
   --secondary: #1f3c88;
   --accent: #00c2ff;
@@ -9,30 +9,22 @@
   --line: rgba(11, 31, 58, 0.12);
 }
 
-/* Page */
 .al-page {
   min-height: 100vh;
   background: var(--bg);
   color: var(--primary);
 }
 
-/* Top header (same look as your admin) */
 .al-header {
-  height: 110px; /*  navbar height (increase/decrease here) */
+  height: 110px;
   padding: 0 44px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: linear-gradient(
-    90deg,
-    #0b1f3a 0%,
-    #071a33 60%,
-    #05162e 100%
-  );
+  background: linear-gradient(90deg, #0b1f3a 0%, #071a33 60%, #05162e 100%);
   box-shadow: 0 16px 30px rgba(0, 0, 0, 0.18);
 }
 
-/* Brand */
 .al-brand {
   display: flex;
   align-items: center;
@@ -46,7 +38,6 @@
   width: auto;
 }
 
-/* Profile */
 .al-profile {
   position: relative;
 }
@@ -76,7 +67,6 @@
   font-size: 20px;
 }
 
-/* Dropdown */
 .al-dropdown {
   position: absolute;
   right: 0;
@@ -104,17 +94,19 @@
   background: rgba(255, 255, 255, 0.08);
 }
 
-/* Body grid */
 .al-body {
   min-height: calc(100vh - 110px);
   padding: 18px 22px;
   display: grid;
-  grid-template-columns: 240px 1fr; /*  sidebar width (decrease here) */
+  grid-template-columns: 240px 1fr;
   gap: 20px;
   background: var(--bg);
 }
 
-/* Sidebar */
+.al-body--noSidebar {
+  grid-template-columns: 1fr;
+}
+
 .al-sidebar {
   background: #f7f9fc;
   border: 1px solid rgba(11, 31, 58, 0.08);
@@ -123,10 +115,9 @@
   height: fit-content;
 }
 
-/* Sidebar button (the boxes Dashboard / Users / Products) */
 .al-navItem {
   width: 100%;
-  padding: 10px 12px;      /* smaller height */
+  padding: 10px 12px;
   margin-bottom: 10px;
   background: #ffffff;
   border: 1px solid rgba(11, 31, 58, 0.12);
@@ -135,7 +126,7 @@
   cursor: pointer;
   text-align: left;
   font-weight: 800;
-  font-size: 14px;         /* smaller text */
+  font-size: 14px;
   transition: border-color 0.2s ease, background 0.2s ease;
 }
 
@@ -152,12 +143,11 @@
   background: rgba(0, 194, 255, 0.14);
 }
 
-/* Main content area */
 .al-main {
   background: transparent;
+  min-width: 0;
 }
 
-/* Responsive */
 @media (max-width: 1100px) {
   .al-body {
     grid-template-columns: 1fr;
@@ -174,5 +164,190 @@
   .al-navItem {
     font-size: 22px;
     padding: 14px 10px;
+  }
+} */
+:root {
+  --primary: #0b1f3a;
+  --secondary: #1f3c88;
+  --accent: #00c2ff;
+  --card: #162447;
+  --text: #ffffff;
+  --bg: #ffffff;
+  --muted: rgba(11, 31, 58, 0.7);
+  --line: rgba(11, 31, 58, 0.12);
+}
+
+.al-page {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--primary);
+}
+
+.al-header {
+  height: 110px;
+  padding: 0 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(90deg, #0b1f3a 0%, #071a33 60%, #05162e 100%);
+  box-shadow: 0 16px 30px rgba(0, 0, 0, 0.18);
+}
+
+.al-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.al-logo {
+  height: 40px;
+  width: auto;
+}
+
+.al-profile {
+  position: relative;
+}
+
+.al-avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 999px;
+  background: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  overflow: hidden;
+  border: 3px solid rgba(255, 255, 255, 0.22);
+}
+
+.al-avatarImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.al-avatarLetter {
+  color: #001018;
+  font-weight: 900;
+  font-size: 20px;
+}
+
+.al-dropdown {
+  position: absolute;
+  right: 0;
+  top: 76px;
+  width: 170px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #162447;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  z-index: 999;
+}
+
+.al-dropdown button {
+  width: 100%;
+  padding: 12px 14px;
+  border: none;
+  background: transparent;
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.al-dropdown button:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.al-body {
+  min-height: calc(100vh - 110px);
+  padding: 18px 22px;
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 20px;
+  background: var(--bg);
+}
+
+.al-body--noSidebar {
+  grid-template-columns: 1fr !important;
+}
+
+.al-body--noSidebar .al-sidebar {
+  display: none !important;
+}
+
+.al-body--noSidebar .al-main {
+  width: 100%;
+  max-width: 100%;
+}
+
+.al-sidebar {
+  background: #f7f9fc;
+  border: 1px solid rgba(11, 31, 58, 0.08);
+  border-radius: 18px;
+  padding: 14px;
+  height: fit-content;
+}
+
+.al-navItem {
+  width: 100%;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  background: #ffffff;
+  border: 1px solid rgba(11, 31, 58, 0.12);
+  color: var(--primary);
+  border-radius: 12px;
+  cursor: pointer;
+  text-align: left;
+  font-weight: 800;
+  font-size: 14px;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.al-navItem:hover {
+  border-color: rgba(0, 194, 255, 0.65);
+}
+
+.al-navItem:active {
+  transform: scale(0.99);
+}
+
+.al-navItem.active {
+  border-color: rgba(0, 194, 255, 0.9);
+  background: rgba(0, 194, 255, 0.14);
+}
+
+.al-main {
+  background: transparent;
+  min-width: 0;
+}
+
+@media (max-width: 1100px) {
+  .al-body {
+    grid-template-columns: 1fr;
+  }
+
+  .al-header {
+    padding: 0 18px;
+  }
+
+  .al-sidebar {
+    width: 100%;
+  }
+
+  .al-navItem {
+    font-size: 22px;
+    padding: 14px 10px;
+  }
+
+  .al-body--noSidebar {
+    grid-template-columns: 1fr !important;
+  }
+
+  .al-body--noSidebar .al-sidebar {
+    display: none !important;
   }
 }

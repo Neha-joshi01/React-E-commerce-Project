@@ -2,13 +2,13 @@ import React, { useContext, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
 import UsersAdmin from "../components/admin/UsersAdmin";
-// import EmployeesAdmin from "../components/admin/EmployeesAdmin";
 import CategoryAdmin from "../components/admin/CategoryAdmin";
 import SubCategoryAdmin from "../components/admin/SubCategoryAdmin";
 import API from "../api/api";
 import "./AdminDashboard.css";
 import { useLocation } from "react-router-dom";
 import ProductsAdmin from "../components/admin/ProductsAdmin";
+import MonitorAdmin from "../components/admin/MonitorAdmin";
 const AdminDashboard = () => {
   const { user, logout } = useContext(AuthContext);
   const navigate = useNavigate();
@@ -161,6 +161,13 @@ useEffect(() => {
           >
             SubCategory
           </button>
+
+          <button
+            className={`side-btn ${activeTab === "Monitor" ? "active" : ""}`}
+            onClick={() => setActiveTab("Monitor")}
+          >
+            Monitor
+          </button>
         </aside>
 
         {/* Center */}
@@ -260,6 +267,7 @@ useEffect(() => {
           {activeTab === "Category" && <CategoryAdmin />}
            {/* SubCategory */}
           {activeTab === "SubCategory" && <SubCategoryAdmin />}
+          {activeTab === "Monitor" && <MonitorAdmin />}
         </section>
       </main>
     </div>
