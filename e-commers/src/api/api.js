@@ -1,10 +1,12 @@
 import axios from "axios";
 
+
 const API = axios.create({
-  baseURL: "http://127.0.0.1:8000",
+  baseURL: import.meta.env.VITE_API_BASE_URL,
+  timeout: 10000, 
 });
 
-//  Attach access token to every request
+
 API.interceptors.request.use(
   (req) => {
     const accessToken = localStorage.getItem("access_token");
@@ -18,21 +20,27 @@ API.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Handle expired token (401)
+// Handle responses globally
 API.interceptors.response.use(
   (response) => response,
   (error) => {
     const status = error?.response?.status;
 
+    // Handle unauthorized (token expired)
     if (status === 401) {
       console.warn("Access token expired. Redirecting to login...");
 
-      // remove stored data
+      // Clear stored data
       localStorage.removeItem("access_token");
       localStorage.removeItem("user");
 
-      // redirect to login page
+      // Redirect to login
       window.location.href = "/login";
+    }
+
+    // Optional: handle server error
+    if (status === 500) {
+      console.error("Server error. Please try again later.");
     }
 
     return Promise.reject(error);
